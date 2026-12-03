@@ -18,5 +18,6 @@ export function useProgress() {
     recordSession: progressStore.recordSession,
     completeLesson: progressStore.completeLesson,
     savePrefs: progressStore.savePrefs,
+    resetProgress: progressStore.reset,
   }
 }

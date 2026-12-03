@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { QuestionCount } from '../types'
 import { useWordQuiz } from '../hooks/useWordQuiz'
@@ -36,8 +36,11 @@ export default function WordPracticePage() {
 
   // Track progress
   const latestAnswer = state.answers.at(-1)
+  // A round resumed from last time already counted its answers
+  const recordedAnswer = useRef(latestAnswer)
   useEffect(() => {
-    if (latestAnswer) {
+    if (latestAnswer && latestAnswer !== recordedAnswer.current) {
+      recordedAnswer.current = latestAnswer
       recordAnswer('words', latestAnswer.prompt, latestAnswer.correct)
     }
   }, [latestAnswer, recordAnswer])

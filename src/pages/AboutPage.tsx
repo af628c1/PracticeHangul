@@ -61,7 +61,7 @@ export default function AboutPage() {
               </Link>
               : read real Korean words and type how they sound.
             </li>
-            <li>Sign in to save your streak and progress across devices. It's all free.</li>
+            <li>Your progress saves in this browser automatically. Sign in to back it up and use it on other devices. It's all free.</li>
           </ul>
         </Section>
 

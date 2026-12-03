@@ -1,6 +1,16 @@
 import { useReducer, useCallback, useEffect } from 'react'
 import type { QuizState, QuizQuestion, QuestionCount, LetterCategory } from '../types'
 import { letters } from '../data/letters'
+import { clearSession, isQuizInProgress, loadSession, saveSession } from '../lib/resume'
+
+const SESSION = 'letters'
+
+const isSavedQuiz = (v: unknown): v is QuizState => isQuizInProgress(v, true)
+
+/** Picks up an unfinished round from last time, if there is one */
+function getStartState(): QuizState {
+  return loadSession(SESSION, isSavedQuiz) ?? getInitialState()
+}
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -124,7 +134,13 @@ function reducer(state: QuizState, action: Action): QuizState {
 }
 
 export function useLetterQuiz() {
-  const [state, dispatch] = useReducer(reducer, getInitialState())
+  const [state, dispatch] = useReducer(reducer, undefined, getStartState)
+
+  // Keep the round going if the learner leaves and comes back
+  useEffect(() => {
+    if (state.status === 'active' || state.status === 'reviewing') saveSession(SESSION, state)
+    else clearSession(SESSION)
+  }, [state])
 
   const start = useCallback(
     (categories: LetterCategory[], questionCount: QuestionCount) => {

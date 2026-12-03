@@ -82,6 +82,8 @@ export interface Progress {
   prefs: PracticePrefs
   /** Best score (%) for each finished Learn lesson, keyed by lesson id */
   lessons: Record<string, number>
+  /** When progress was last reset (ms, 0 = never); copies from before it are dropped */
+  resetAt: number
 }
 
 export interface AccountUser {

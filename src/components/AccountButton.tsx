@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useProgress } from '../hooks/useProgress'
-import type { SyncStatus } from '../lib/progressStore'
+import { syncLabels } from '../lib/progressStore'
 import type { AccountUser } from '../types'
 
 type Variant = 'light' | 'dark'
@@ -27,14 +27,6 @@ export default function AccountButton({ variant = 'light' }: { variant?: Variant
   }
 
   return <AccountMenu key={user.uid} user={user} variant={variant} />
-}
-
-const syncLabels: Record<SyncStatus, string> = {
-  device: 'Saved on this device',
-  syncing: 'Saving…',
-  synced: '✓ Progress saved',
-  offline: 'Offline. Will sync when back online',
-  error: "Couldn't sync. Saved on this device",
 }
 
 function AccountMenu({ user, variant }: { user: AccountUser; variant: Variant }) {
@@ -121,6 +113,13 @@ function AccountMenu({ user, variant }: { user: AccountUser; variant: Variant })
             className="block px-4 py-2.5 font-hand text-lg no-underline text-ink hover:bg-paper-warm transition-colors"
           >
             Your progress →
+          </Link>
+          <Link
+            to="/settings"
+            onClick={() => setOpen(false)}
+            className="block px-4 py-2.5 border-t border-line font-hand text-lg no-underline text-ink hover:bg-paper-warm transition-colors"
+          >
+            Settings
           </Link>
           <button
             onClick={handleSignOut}

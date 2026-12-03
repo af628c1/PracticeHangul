@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { lessons } from '../data/lessons'
 import { useProgress } from '../hooks/useProgress'
+import { hasSession, lessonSession } from '../lib/resume'
 import TopBar from '../components/TopBar'
 
 export default function LearnPage() {
@@ -22,6 +23,7 @@ export default function LearnPage() {
           const best = progress.lessons[lesson.id]
           const done = best !== undefined
           const next = lesson === upNext
+          const started = hasSession(lessonSession(lesson.id))
           return (
             <Link
               key={lesson.id}
@@ -45,8 +47,12 @@ export default function LearnPage() {
                   {lesson.letters.join(' ')}
                 </div>
               </div>
-              {next && <div className="font-hand font-bold text-lg text-k-red">up next</div>}
-              {done && <div className="font-hand text-lg text-muted">{best}%</div>}
+              {started ? (
+                <div className="font-hand font-bold text-lg text-k-red">continue</div>
+              ) : (
+                next && <div className="font-hand font-bold text-lg text-k-red">up next</div>
+              )}
+              {done && !started && <div className="font-hand text-lg text-muted">{best}%</div>}
             </Link>
           )
         })}

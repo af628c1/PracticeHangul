@@ -4,6 +4,7 @@ const tabs = [
   { icon: '◉', label: 'Practice', to: '/' },
   { icon: '◎', label: 'Progress', to: '/progress' },
   { icon: '○', label: 'About', to: '/about' },
+  { icon: '⚙\uFE0E', label: 'Settings', to: '/settings' },
 ]
 
 export default function TabBar() {

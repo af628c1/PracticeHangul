@@ -34,6 +34,7 @@ export function emptyProgress(): Progress {
     recent: [],
     prefs: defaultPrefs,
     lessons: {},
+    resetAt: 0,
   }
 }
 
@@ -263,6 +264,7 @@ function merge(a: Progress, b: Progress, combine: Combine): Progress {
     prefs: newerPrefs(a.prefs, b.prefs),
     // Best scores, so never summed
     lessons: mergeCounts(a.lessons, b.lessons, Math.max),
+    resetAt: a.resetAt,
   }
 }
 
@@ -271,12 +273,26 @@ function merge(a: Progress, b: Progress, combine: Combine): Progress {
  * the cloud). Idempotent, so it's safe to apply repeatedly while syncing.
  */
 export function joinProgress(a: Progress, b: Progress): Progress {
+  if (a.resetAt !== b.resetAt) {
+    // A reset on any device wins over copies saved before it; settings still carry over
+    const [newer, older] = a.resetAt > b.resetAt ? [a, b] : [b, a]
+    return { ...newer, prefs: newerPrefs(newer.prefs, older.prefs) }
+  }
   return merge(a, b, Math.max)
 }
 
-/** Adds separate practice history (e.g. done as a guest) onto an account. */
+/**
+ * Adds separate practice history (e.g. done as a guest) onto an account,
+ * keeping the account's reset time.
+ */
 export function addProgress(a: Progress, b: Progress): Progress {
   return merge(a, b, (x, y) => x + y)
+}
+
+/** Clears everything but practice settings */
+export function resetProgress(p: Progress, now: number = Date.now()): Progress {
+  // Always later than the reset being replaced, even if this device's clock is behind
+  return { ...emptyProgress(), prefs: p.prefs, resetAt: Math.max(now, p.resetAt + 1) }
 }
 
 export function sameProgress(a: Progress, b: Progress): boolean {
@@ -394,5 +410,6 @@ export function parseProgress(raw: unknown): Progress {
     recent: parseRecent(raw.recent),
     prefs: parsePrefs(raw.prefs),
     lessons: parseLessons(raw.lessons),
+    resetAt: count(raw.resetAt),
   }
 }

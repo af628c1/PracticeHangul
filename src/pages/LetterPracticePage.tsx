@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { LetterCategory, QuestionCount } from '../types'
 import { allCategories, categoryLabels } from '../data/letters'
@@ -41,8 +41,11 @@ export default function LetterPracticePage() {
 
   // Track progress
   const latestAnswer = state.answers.at(-1)
+  // A round resumed from last time already counted its answers
+  const recordedAnswer = useRef(latestAnswer)
   useEffect(() => {
-    if (latestAnswer) {
+    if (latestAnswer && latestAnswer !== recordedAnswer.current) {
+      recordedAnswer.current = latestAnswer
       recordAnswer('letters', latestAnswer.prompt, latestAnswer.correct)
     }
   }, [latestAnswer, recordAnswer])

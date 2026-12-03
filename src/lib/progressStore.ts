@@ -4,6 +4,7 @@ import {
   hasProgress,
   joinProgress,
   parseProgress,
+  resetProgress,
   sameProgress,
   withAnswer,
   withBestStreak,
@@ -11,6 +12,7 @@ import {
   withPrefs,
   withSession,
 } from './progress'
+import { clearAllSessions } from './resume'
 import { progressKey, readJSON, removeKey, storedAccount, writeJSON } from './storage'
 import { track } from './track'
 
@@ -22,6 +24,14 @@ import { track } from './track'
  * - error: the cloud refused the data (e.g. Firestore isn't set up)
  */
 export type SyncStatus = 'device' | 'syncing' | 'synced' | 'offline' | 'error'
+
+export const syncLabels: Record<SyncStatus, string> = {
+  device: 'Saved in this browser',
+  syncing: 'Saving…',
+  synced: '✓ Progress saved',
+  offline: 'Offline. Will sync when back online',
+  error: "Couldn't sync. Saved in this browser",
+}
 
 export interface ProgressSnapshot {
   progress: Progress
@@ -106,6 +116,24 @@ class ProgressStore {
 
   savePrefs = (prefs: Partial<Omit<PracticePrefs, 'updatedAt'>>) => {
     this.commit(withPrefs(this.account, prefs))
+  }
+
+  /**
+   * Starts over: clears stats, lessons and unfinished rounds, keeping practice
+   * settings. For accounts this reaches every device once they sync.
+   */
+  reset = () => {
+    clearAllSessions()
+    if (this.uid) {
+      // Guest practice waiting to move into the account goes too
+      removeKey(progressKey(null))
+      this.guest = null
+    }
+    this.account = resetProgress(this.account)
+    writeJSON(progressKey(this.uid), this.account)
+    if (this.uid && this.remoteLoaded) this.scheduleSave(0)
+    this.publish()
+    track('progress_reset')
   }
 
   /** Pushes any pending changes to the cloud (used before signing out). */

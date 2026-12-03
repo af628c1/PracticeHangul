@@ -53,6 +53,12 @@ export const pages: PageMeta[] = [
     description: 'Your Hangul streak, accuracy, lessons and letter mastery.',
     noindex: true,
   },
+  {
+    path: '/settings',
+    title: 'Settings | Practice Hangul',
+    description: 'How your progress is saved, and resetting it.',
+    noindex: true,
+  },
 ]
 
 export function pageMeta(pathname: string): PageMeta {

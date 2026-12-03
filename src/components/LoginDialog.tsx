@@ -42,13 +42,13 @@ type Mode = 'signin' | 'signup' | 'reset'
 const copy: Record<Mode, { korean: string; title: string; submit: string; busy: string }> = {
   signin: {
     korean: '안녕하세요',
-    title: 'Sign in to save your streak & progress',
+    title: 'Sign in to back up your progress',
     submit: 'Sign in',
     busy: 'Signing in…',
   },
   signup: {
     korean: '환영합니다',
-    title: 'Create an account to save your progress',
+    title: 'Create an account to use your progress on any device',
     submit: 'Create account',
     busy: 'Creating account…',
   },

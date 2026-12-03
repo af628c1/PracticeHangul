@@ -4,6 +4,16 @@ import { lessons, letterGuides, type Lesson } from '../data/lessons'
 import { useKoreanSpeech } from '../hooks/useKoreanSpeech'
 import { useProgress } from '../hooks/useProgress'
 import {
+  clearSession,
+  isCount,
+  isRecord,
+  isText,
+  isTextList,
+  lessonSession,
+  loadSession,
+  saveSession,
+} from '../lib/resume'
+import {
   buildLessonSteps,
   composeSyllable,
   isConsonant,
@@ -57,6 +67,66 @@ function startLesson(lesson: Lesson): PlayerState {
   }
 }
 
+const knownLetter = (v: unknown) => isText(v) && v in letterGuides
+
+function isSavedQuestion(v: unknown): v is LessonQuestion {
+  if (!isRecord(v)) return false
+  const { parts } = v
+  const partsOk =
+    parts === undefined || (isTextList(parts) && parts.length === 2 && parts.every(knownLetter))
+  return (
+    isText(v.id) &&
+    (v.type === 'sound' || v.type === 'letter' || v.type === 'syllable') &&
+    isText(v.prompt) &&
+    isText(v.answer) &&
+    isTextList(v.choices) &&
+    v.choices.includes(v.answer) &&
+    (v.letter === undefined || knownLetter(v.letter)) &&
+    partsOk &&
+    // Hints need one or the other
+    (v.letter !== undefined || parts !== undefined) &&
+    (v.retry === undefined || typeof v.retry === 'boolean')
+  )
+}
+
+function isSavedStep(v: unknown, lesson: Lesson): v is LessonStep {
+  if (!isRecord(v)) return false
+  switch (v.kind) {
+    case 'intro':
+    case 'blocks':
+    case 'done':
+      return true
+    case 'teach':
+      return isText(v.letter) && lesson.letters.includes(v.letter)
+    case 'question':
+      return isSavedQuestion(v.question)
+    default:
+      return false
+  }
+}
+
+/** A lesson left partway through, if it still fits the current lesson plan */
+function isSavedPlayer(v: unknown, lesson: Lesson): v is PlayerState {
+  if (!isRecord(v)) return false
+  const { steps, position } = v
+  return (
+    Array.isArray(steps) &&
+    steps.every((step) => isSavedStep(step, lesson)) &&
+    steps.at(-1)?.kind === 'done' &&
+    isCount(position) &&
+    position < steps.length - 1 &&
+    (v.picked === null || isText(v.picked)) &&
+    [v.firstTry, v.asked, v.streak, v.bestStreak].every(isCount)
+  )
+}
+
+function resumeLesson(lesson: Lesson): PlayerState {
+  const saved = loadSession(lessonSession(lesson.id), (v): v is PlayerState =>
+    isSavedPlayer(v, lesson),
+  )
+  return saved ?? startLesson(lesson)
+}
+
 function reducer(state: PlayerState, action: Action): PlayerState {
   switch (action.type) {
     case 'NEXT':
@@ -94,9 +164,17 @@ function reducer(state: PlayerState, action: Action): PlayerState {
 function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const { recordAnswer, recordStreak, completeLesson } = useProgress()
   const speak = useKoreanSpeech()
-  const [state, dispatch] = useReducer(reducer, lesson, startLesson)
+  const [state, dispatch] = useReducer(reducer, lesson, resumeLesson)
   const step = state.steps[state.position]
   const next = () => dispatch({ type: 'NEXT' })
+
+  // Save the spot once the lesson is underway, so leaving doesn't lose it
+  const unfinished = state.position > 0 && step.kind !== 'done'
+  useEffect(() => {
+    const name = lessonSession(lesson.id)
+    if (unfinished) saveSession(name, state)
+    else clearSession(name)
+  }, [unfinished, state, lesson.id])
 
   // Right answers move on by themselves; wrong ones wait so the hint can be read
   const answeredRight = step.kind === 'question' && state.picked === step.question.answer

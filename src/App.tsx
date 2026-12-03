@@ -7,6 +7,7 @@ import ProgressPage from './pages/ProgressPage'
 import LearnPage from './pages/LearnPage'
 import LessonPage from './pages/LessonPage'
 import AboutPage from './pages/AboutPage'
+import SettingsPage from './pages/SettingsPage'
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         <Route path="words" element={<WordPracticePage />} />
         <Route path="progress" element={<ProgressPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

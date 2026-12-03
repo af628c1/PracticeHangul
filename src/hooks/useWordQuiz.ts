@@ -1,6 +1,9 @@
 import { useReducer, useCallback, useEffect } from 'react'
 import type { QuizState, QuizQuestion, QuestionCount } from '../types'
 import { words } from '../data/words'
+import { clearSession, isCount, isQuizInProgress, isText, loadSession, saveSession } from '../lib/resume'
+
+const SESSION = 'words'
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -48,6 +51,21 @@ function getInitialState(): WordQuizState {
     attempts: 0,
     showAnswer: false,
   }
+}
+
+function isSavedQuiz(v: unknown): v is WordQuizState {
+  if (!isQuizInProgress(v, false)) return false
+  const saved = v as unknown as Record<string, unknown>
+  return (
+    (saved.hint === null || isText(saved.hint)) &&
+    isCount(saved.attempts) &&
+    typeof saved.showAnswer === 'boolean'
+  )
+}
+
+/** Picks up an unfinished round from last time, if there is one */
+function getStartState(): WordQuizState {
+  return loadSession(SESSION, isSavedQuiz) ?? getInitialState()
 }
 
 function generateHint(answer: string): string {
@@ -158,7 +176,13 @@ function reducer(state: WordQuizState, action: Action): WordQuizState {
 }
 
 export function useWordQuiz() {
-  const [state, dispatch] = useReducer(reducer, getInitialState())
+  const [state, dispatch] = useReducer(reducer, undefined, getStartState)
+
+  // Keep the round going if the learner leaves and comes back
+  useEffect(() => {
+    if (state.status === 'active' || state.status === 'reviewing') saveSession(SESSION, state)
+    else clearSession(SESSION)
+  }, [state])
 
   const start = useCallback(
     (maxDifficulty: number, questionCount: QuestionCount) => {

@@ -36,7 +36,13 @@ only read and write their own data.
 - Practice settings (letter categories, word difficulty, question count)
 - Finished Learn lessons and their best scores
 
-Guest progress stays in the browser and moves into the account on first sign-in.
+No account is needed: guest progress is saved in the browser and moves into the account
+on first sign-in. Unfinished lessons and practice rounds are also kept in the browser
+(not synced), so learners can leave and pick up where they left off.
+
+**Settings → Reset progress** clears everything except practice settings. For accounts
+the reset time is saved with the progress, and copies saved before it are dropped when
+devices sync, so the reset reaches every device.
 Signed-in progress is stored in Firestore at `users/{uid}`, cached locally so practice
 keeps working offline, and merged when the device reconnects.
 
