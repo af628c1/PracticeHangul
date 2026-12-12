@@ -1,4 +1,6 @@
-import { lessons } from './lessons'
+import { lessons, letterGuides } from './lessons'
+import { categoryLabels, letters } from './letters'
+import { comparisons, comparisonTitle, letterSlug } from './alphabet'
 
 export const SITE_URL = 'https://practicehangul.com'
 
@@ -47,6 +49,25 @@ export const pages: PageMeta[] = [
     description:
       'Hangul is the Korean alphabet: 14 basic consonants and 10 basic vowels that stack into syllable blocks. Most people learn to read it in a few hours.',
   },
+  {
+    path: '/alphabet',
+    title: 'Korean Alphabet Chart: All 40 Hangul Letters & Sounds | Practice Hangul',
+    description:
+      'Every Hangul letter with its sound: 19 consonants, 21 vowels and a syllable chart. Tap any letter for a memory trick, example words and audio.',
+  },
+  ...letters.map((letter) => {
+    const kind = categoryLabels[letter.category].toLowerCase().replace(/s$/, '')
+    return {
+      path: `/alphabet/${letterSlug(letter.hangul)}`,
+      title: `How to Pronounce ${letter.hangul} (${letter.romanization}) in Korean | Practice Hangul`,
+      description: `${letter.hangul} is the Korean ${kind} “${letter.romanization}”: ${letterGuides[letter.hangul].sound}. Hear it, learn a memory trick, and read it in everyday words.`,
+    }
+  }),
+  ...comparisons.map((c) => ({
+    path: `/alphabet/${c.slug}`,
+    title: `${comparisonTitle(c)}: How to Tell Them Apart | Practice Hangul`,
+    description: c.summary.replace(/\*/g, ''),
+  })),
   {
     path: '/progress',
     title: 'Your Progress | Practice Hangul',

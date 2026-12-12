@@ -27,12 +27,11 @@ export default function WordPracticePage() {
   const { progress, recordAnswer, recordStreak, recordSession, savePrefs } =
     useProgress()
 
-  const [selectedDifficulty, setSelectedDifficulty] = useState(
-    () => progress.prefs.wordDifficulty,
-  )
-  const [selectedCount, setSelectedCount] = useState<QuestionCount>(
-    () => progress.prefs.wordCount,
-  )
+  // Saved settings until changed here (they arrive after a pre-rendered page loads)
+  const [chosenDifficulty, setSelectedDifficulty] = useState<number | null>(null)
+  const [chosenCount, setSelectedCount] = useState<QuestionCount | null>(null)
+  const selectedDifficulty = chosenDifficulty ?? progress.prefs.wordDifficulty
+  const selectedCount = chosenCount ?? progress.prefs.wordCount
 
   // Track progress
   const latestAnswer = state.answers.at(-1)

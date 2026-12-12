@@ -61,6 +61,12 @@ export default function AboutPage() {
               </Link>
               : read real Korean words and type how they sound.
             </li>
+            <li>
+              <Link to="/alphabet" className="font-bold text-ink underline decoration-k-red decoration-2 underline-offset-4">
+                Alphabet
+              </Link>
+              : every letter on one page, with its sound, a memory trick and example words.
+            </li>
             <li>Sign in to save your streak and progress across devices. It's all free.</li>
           </ul>
         </Section>

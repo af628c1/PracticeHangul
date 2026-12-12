@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useReducer, type ReactNode } from 'react'
+import { useEffect, useReducer, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { lessons, letterGuides, type Lesson } from '../data/lessons'
 import { useKoreanSpeech } from '../hooks/useKoreanSpeech'
@@ -16,6 +16,7 @@ import {
 import ChoiceButton from '../components/ChoiceButton'
 import HangulDisplay from '../components/HangulDisplay'
 import ProgressBar from '../components/ProgressBar'
+import Prose from '../components/Prose'
 
 export default function LessonPage() {
   const { lessonId } = useParams()
@@ -388,23 +389,6 @@ function Note({ label, children }: { label: string; children: ReactNode }) {
       <div className="font-hand text-base text-muted">{label}</div>
       <div className="font-hand text-2xl text-ink leading-snug">{children}</div>
     </div>
-  )
-}
-
-/**
- * Renders *starred* words in the accent colour, and keeps little formulas
- * like "ㅇ + ㅏ = 아" from breaking across lines.
- */
-function Prose({ text }: { text: string }) {
-  const unbroken = text.replace(/ ([+=→]) /g, '\u00a0$1\u00a0')
-  return unbroken.split('*').map((part, i) =>
-    i % 2 ? (
-      <strong key={i} className="font-bold text-k-red">
-        {part}
-      </strong>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
   )
 }
 

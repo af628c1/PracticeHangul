@@ -50,6 +50,14 @@ export default function LearnPage() {
             </Link>
           )
         })}
+
+        <p className="font-hand text-lg text-muted mt-3">
+          Want to look something up?{' '}
+          <Link to="/alphabet" className="font-bold text-ink underline decoration-k-red decoration-2 underline-offset-4">
+            See every letter on one page
+          </Link>
+          .
+        </p>
       </div>
     </div>
   )

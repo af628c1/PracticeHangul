@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 
 const tabs = [
   { icon: '◉', label: 'Practice', to: '/' },
+  { icon: '◇', label: 'Alphabet', to: '/alphabet' },
   { icon: '◎', label: 'Progress', to: '/progress' },
   { icon: '○', label: 'About', to: '/about' },
 ]

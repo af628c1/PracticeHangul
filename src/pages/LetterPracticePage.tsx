@@ -22,21 +22,19 @@ export default function LetterPracticePage() {
   const { progress, recordAnswer, recordStreak, recordSession, savePrefs } =
     useProgress()
 
-  const [selectedCategories, setSelectedCategories] = useState<LetterCategory[]>(
-    () => progress.prefs.letterCategories,
-  )
-  const [selectedCount, setSelectedCount] = useState<QuestionCount>(
-    () => progress.prefs.letterCount,
-  )
+  // Saved settings until changed here (they arrive after a pre-rendered page loads)
+  const [chosenCategories, setChosenCategories] = useState<LetterCategory[] | null>(null)
+  const [chosenCount, setSelectedCount] = useState<QuestionCount | null>(null)
+  const selectedCategories = chosenCategories ?? progress.prefs.letterCategories
+  const selectedCount = chosenCount ?? progress.prefs.letterCount
 
   const toggleCategory = (cat: LetterCategory) => {
-    setSelectedCategories((prev) => {
-      if (prev.includes(cat)) {
-        if (prev.length === 1) return prev
-        return prev.filter((c) => c !== cat)
-      }
-      return [...prev, cat]
-    })
+    const prev = selectedCategories
+    if (prev.includes(cat)) {
+      if (prev.length > 1) setChosenCategories(prev.filter((c) => c !== cat))
+    } else {
+      setChosenCategories([...prev, cat])
+    }
   }
 
   // Track progress

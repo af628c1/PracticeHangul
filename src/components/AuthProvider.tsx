@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AuthContext, type AuthContextValue } from '../hooks/useAuth'
+import { useHydrated } from '../hooks/useHydrated'
 import { firebaseConfig } from '../lib/firebaseConfig'
 import { progressStore } from '../lib/progressStore'
 import { track } from '../lib/track'
@@ -23,8 +24,10 @@ const SIGN_OUT_SAVE_TIMEOUT = 3000
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   // Start from the last known account so the header doesn't flicker on load
-  const [user, setUser] = useState(storedAccount)
+  const [account, setUser] = useState(storedAccount)
   const [dialogOpen, setDialogOpen] = useState(false)
+  // Pre-rendered pages show the signed-out header; switch once they're live
+  const user = useHydrated() ? account : null
 
   useEffect(() => {
     if (!firebaseConfig) return

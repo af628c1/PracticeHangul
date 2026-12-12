@@ -1,6 +1,7 @@
 import type { PracticeMode, PracticePrefs, Progress } from '../types'
 import {
   addProgress,
+  emptyProgress,
   hasProgress,
   joinProgress,
   parseProgress,
@@ -32,6 +33,9 @@ type Cloud = typeof import('./cloud')
 
 const SAVE_DELAY = 1500
 
+/** What pre-rendered pages show: a new guest with no progress yet */
+export const serverSnapshot: ProgressSnapshot = { progress: emptyProgress(), sync: 'device' }
+
 const load = (uid: string | null) => parseProgress(readJSON(progressKey(uid)))
 
 /**
@@ -58,6 +62,8 @@ class ProgressStore {
 
   constructor() {
     this.switchTo(storedAccount()?.uid ?? null)
+    // Pages are also rendered at build time, where there is no browser
+    if (typeof window === 'undefined') return
     window.addEventListener('storage', this.onStorage)
     // Don't leave changes waiting if the tab is closed or put in the background
     document.addEventListener('visibilitychange', () => {

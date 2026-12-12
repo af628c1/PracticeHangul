@@ -12,6 +12,18 @@ npm install
 npm run dev
 ```
 
+## Search engines
+
+`npm run build` also renders every page to HTML at build time ([`src/entry-server.tsx`](src/entry-server.tsx),
+run by [`scripts/prerender.js`](scripts/prerender.js)), so search engines see the content without
+running JavaScript. It writes `sitemap.xml` too. Page titles and descriptions live in
+[`src/data/seo.ts`](src/data/seo.ts); the alphabet pages' content lives in
+[`src/data/alphabet.ts`](src/data/alphabet.ts).
+
+Anything that depends on the visitor's device (saved progress, account, Korean voice) must
+render the same as a new visitor until the page has loaded: use `serverSnapshot` /
+`useHydrated()` as the existing hooks do, or React will log a hydration error.
+
 ## Accounts & cloud save
 
 Sign-in (Google or email) and cloud saving use the Firebase project `practicehangul-58835`,

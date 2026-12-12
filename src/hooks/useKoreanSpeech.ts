@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useHydrated } from './useHydrated'
 
 function findKoreanVoice(): SpeechSynthesisVoice | null {
   if (typeof speechSynthesis === 'undefined') return null
@@ -11,6 +12,7 @@ function findKoreanVoice(): SpeechSynthesisVoice | null {
 
 /** Reads Korean text aloud, or null when the device has no Korean voice. */
 export function useKoreanSpeech() {
+  const hydrated = useHydrated()
   const [voice, setVoice] = useState(findKoreanVoice)
 
   useEffect(() => {
@@ -34,5 +36,5 @@ export function useKoreanSpeech() {
     [voice],
   )
 
-  return voice ? speak : null
+  return hydrated && voice ? speak : null
 }
