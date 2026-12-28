@@ -9,7 +9,7 @@ export default function LearnPage() {
   const upNext = lessons.find((l) => !(l.id in progress.lessons))
 
   return (
-    <div className="min-h-screen flex flex-col animate-fade-in">
+    <div className="min-h-screen flex flex-col animate-page-in">
       <TopBar title="Learn" onBack={() => navigate('/')} />
 
       <div className="flex-1 max-w-xl w-full mx-auto px-6 py-8 flex flex-col gap-3">

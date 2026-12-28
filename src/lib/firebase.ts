@@ -1,5 +1,4 @@
 // Loaded on demand (dynamic import) so Firebase stays out of the main bundle.
-import { initializeApp } from 'firebase/app'
 import {
   connectAuthEmulator,
   createUserWithEmailAndPassword,
@@ -15,11 +14,9 @@ import {
   type User,
 } from 'firebase/auth'
 import type { AccountUser } from '../types'
-import { firebaseConfig, firebaseEmulators } from './firebaseConfig'
+import { app } from './firebaseApp'
+import { firebaseEmulators } from './firebaseConfig'
 
-if (!firebaseConfig) throw new Error('Firebase is not configured')
-
-export const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
 if (firebaseEmulators) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })

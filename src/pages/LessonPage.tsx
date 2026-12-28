@@ -146,7 +146,9 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
       <div
         key={state.position}
-        className="flex-1 flex flex-col max-w-xl w-full mx-auto px-6 pb-8 animate-fade-in"
+        className={`flex-1 flex flex-col max-w-xl w-full mx-auto px-6 pb-8 ${
+          state.position > 0 ? 'animate-fade-in' : 'animate-page-in'
+        }`}
       >
         {step.kind === 'intro' && <Intro lesson={lesson} onNext={next} />}
         {step.kind === 'teach' && <Teach letter={step.letter} speak={speak} onNext={next} />}

@@ -7,7 +7,7 @@ export default function AboutPage() {
   const navigate = useNavigate()
 
   return (
-    <div className="flex flex-col min-h-screen animate-fade-in">
+    <div className="flex flex-col min-h-screen animate-page-in">
       <TopBar title="About" onBack={() => navigate('/')} />
 
       <article className="flex-1 max-w-xl w-full mx-auto px-6 py-8 flex flex-col gap-8 font-hand text-lg text-ink-soft leading-relaxed">

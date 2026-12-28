@@ -68,7 +68,7 @@ export default function LetterPracticePage() {
   // Setup screen
   if (state.status === 'setup') {
     return (
-      <div className="min-h-screen flex flex-col animate-fade-in">
+      <div className="min-h-screen flex flex-col animate-page-in">
         <TopBar title="Letter Practice" onBack={() => navigate('/')} />
 
         <div className="flex-1 max-w-xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
@@ -154,7 +154,7 @@ export default function LetterPracticePage() {
       : null
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper-warm animate-fade-in">
+    <div className="min-h-screen flex flex-col bg-paper-warm animate-page-in">
       {/* Top status bar: close | progress | counter */}
       <div className="flex items-center gap-3 px-4 py-3">
         <button

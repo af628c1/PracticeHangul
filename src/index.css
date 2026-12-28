@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Served from our own site: Google Fonts held up the first paint */
+@import "./fonts.css";
 
 @theme {
   /* V3 Minimal palette */
@@ -6,8 +8,9 @@
   --color-ink-soft: #333333;
   --color-paper: #ffffff;
   --color-paper-warm: #fafaf8;
-  --color-muted: #888888;
-  --color-muted-soft: #aaaaaa;
+  /* Light enough to recede, dark enough to read (WCAG AA, 4.5:1 on paper-warm) */
+  --color-muted: #666666;
+  --color-muted-soft: #737373;
   --color-line: #e8e8e8;
   --color-line-dark: #1a1a1a;
 
@@ -24,8 +27,8 @@
   --color-incorrect-soft: #fdecea;
 
   /* Fonts */
-  --font-hand: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-hand: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 html, body {
@@ -94,6 +97,15 @@ html:has(dialog[open]) {
 }
 
 .animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+/*
+ * Pages fade in when moving around the app, never on the first load: browsers don't
+ * count content that starts invisible as painted, so PageSpeed and Google's Core Web
+ * Vitals would record a blank page.
+ */
+[data-navigated] .animate-page-in {
   animation: fade-in 0.3s ease-out;
 }
 

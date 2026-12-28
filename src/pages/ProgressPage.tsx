@@ -23,7 +23,7 @@ export default function ProgressPage() {
       : `longest: ${summary.longestDayStreak} ${summary.longestDayStreak === 1 ? 'day' : 'days'}`
 
   return (
-    <div className="flex flex-col min-h-screen animate-fade-in">
+    <div className="flex flex-col min-h-screen animate-page-in">
       <TopBar title="Progress" onBack={() => navigate('/')} />
 
       <div className="flex-1 max-w-2xl w-full mx-auto px-6 py-8 flex flex-col gap-10">

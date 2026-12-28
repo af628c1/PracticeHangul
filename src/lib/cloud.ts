@@ -8,7 +8,8 @@ import {
   setDoc,
 } from 'firebase/firestore'
 import type { Progress } from '../types'
-import { app, auth } from './firebase'
+import { auth } from './firebase'
+import { app } from './firebaseApp'
 import { firebaseEmulators } from './firebaseConfig'
 
 const db = getFirestore(app)

@@ -1,10 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { pageMeta } from '../data/seo'
 import { track } from '../lib/track'
 
 export default function Layout() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
+  // False on the page the visitor arrived on, which must show without a fade (see index.css)
+  const [arrivedAt] = useState(location)
+  const navigated = location !== arrivedAt
 
   useEffect(() => {
     const meta = pageMeta(pathname)
@@ -18,8 +22,11 @@ export default function Layout() {
   }, [pathname])
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper-warm">
+    <main
+      data-navigated={navigated || undefined}
+      className="min-h-screen flex flex-col bg-paper-warm"
+    >
       <Outlet />
-    </div>
+    </main>
   )
 }

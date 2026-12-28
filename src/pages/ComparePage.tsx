@@ -19,7 +19,7 @@ export default function ComparePage({ comparison }: { comparison: Comparison }) 
   const others = comparisons.filter((c) => c !== comparison)
 
   return (
-    <div className="flex flex-col min-h-screen animate-fade-in">
+    <div className="flex flex-col min-h-screen animate-page-in">
       <TopBar title="Alphabet" onBack={() => navigate('/alphabet')} />
 
       <article className="flex-1 max-w-xl w-full mx-auto px-6 py-8 flex flex-col gap-8">

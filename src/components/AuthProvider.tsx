@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AuthContext, type AuthContextValue } from '../hooks/useAuth'
 import { useHydrated } from '../hooks/useHydrated'
+import { onFirstInteraction } from '../lib/defer'
 import { firebaseConfig } from '../lib/firebaseConfig'
 import { progressStore } from '../lib/progressStore'
 import { track } from '../lib/track'
@@ -33,21 +34,29 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     if (!firebaseConfig) return
     let unsubscribe: (() => void) | undefined
     let cancelled = false
-    loadFirebase()
-      .then((firebase) => {
-        if (cancelled) return
-        unsubscribe = firebase.watchUser((next) => {
-          storeAccount(next)
-          progressStore.setUser(next?.uid ?? null)
-          setUser(next)
-          if (next) setDialogOpen(false)
+    const watch = () => {
+      loadFirebase()
+        .then((firebase) => {
+          if (cancelled) return
+          unsubscribe = firebase.watchUser((next) => {
+            storeAccount(next)
+            progressStore.setUser(next?.uid ?? null)
+            setUser(next)
+            if (next) setDialogOpen(false)
+          })
         })
-      })
-      .catch(() => {
-        // Offline: keep the remembered account; signing in retries the load
-      })
+        .catch(() => {
+          // Offline: keep the remembered account; signing in retries the load
+        })
+    }
+    // Most visitors are guests: don't make their page load wait on sign-in code
+    // they may never use. It still arrives well before they can fill in the form.
+    let stopWaiting: (() => void) | undefined
+    if (storedAccount()) watch()
+    else stopWaiting = onFirstInteraction(watch)
     return () => {
       cancelled = true
+      stopWaiting?.()
       unsubscribe?.()
     }
   }, [])

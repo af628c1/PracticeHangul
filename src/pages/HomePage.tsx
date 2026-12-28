@@ -16,7 +16,7 @@ export default function HomePage() {
         : `Up next: lesson ${upNext + 1} of ${lessons.length}`
 
   return (
-    <div className="flex flex-col min-h-screen animate-fade-in">
+    <div className="flex flex-col min-h-screen animate-page-in">
       {/* Hero */}
       <div className="relative bg-ink text-paper py-16 sm:py-24 px-6 flex flex-col items-center justify-center gap-2">
         <div className="absolute top-4 right-4">
